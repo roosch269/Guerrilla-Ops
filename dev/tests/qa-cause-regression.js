@@ -422,8 +422,14 @@ const header = runIn(context, `${AUDIT}
     single:_qaCheckBlocks(qaFindings.filter(item => item.check === 'Type.Category.Reference' && item.causeId === 'not-found')),
   };
 `);
-assert(/<span class="grp-meta">4 causes<\/span>/.test(header.several), 'a check with four causes must read "4 causes"');
+assert(/<span class="grp-meta">[^<]* sheet · 4 causes<\/span>/.test(header.several), 'a check with four causes must read "<sheet> sheet · 4 causes"');
 assert(!/ causes<\/span>/.test(header.single), 'a check with one cause shows no cause count');
+// One meta span per check header, as on a check without causes. A second span takes
+// another share of the header row and pushes the finding count past its edge on a
+// narrow pane (measured at 1280 px wide on the example workbook).
+const metaSpans = html => (html.match(/<span class="grp-meta">/g) || []).length;
+assert.strictEqual(metaSpans(header.several), 1, 'a check with several causes keeps one meta span in its header');
+assert.strictEqual(metaSpans(header.single), 1, 'a check with one cause keeps one meta span in its header');
 
 // ---- Prefix measurements.
 const prefix = runIn(context, `

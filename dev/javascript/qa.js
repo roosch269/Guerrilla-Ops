@@ -2057,14 +2057,15 @@ function _qaCheckBlocks(items, depth = 0) {
     const cid = 'col_' + (collapseCounter++);
     pendingGroups[cid] = { isQA: true, qaItems: checkItems, qaCauses: true, depth: depth + 1 };
     const causeCount = new Set(checkItems.map(item => item.causeId)).size;
-    const causeLabel = causeCount > 1 ? causeCount + ' causes' : '';
+    // One meta span, as on a check without causes: a second span would take another
+    // share of the row and push the count past the header's edge on a narrow pane.
+    const metaLabel = [cfg.sheet + ' sheet', causeCount > 1 ? causeCount + ' causes' : ''].filter(Boolean).join(' · ');
     return `<div class="grp-block grp-d${depth}">
       <div class="grp-hdr grp-collapsed" data-cid="${cid}">
         <i class="bi bi-chevron-down grp-chev"></i>
         <i class="bi ${cfg.ico} me-1" style="opacity:.72;font-size:.82rem"></i>
         <span class="grp-name">${esc(cfg.label)}</span>
-        <span class="grp-meta">${esc(cfg.sheet)} sheet</span>
-        ${causeLabel ? `<span class="grp-meta">${causeLabel}</span>` : ''}
+        <span class="grp-meta">${esc(metaLabel)}</span>
         <span class="qa-sev qa-sev-${cfg.sev}">${cfg.sev}</span>
         <span class="grp-cnt">${checkItems.length}</span>
       </div>
